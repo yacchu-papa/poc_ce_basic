@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, user-scalable=no"> 
+<meta name="apple-mobile-web-app-capable" content="yes"> 
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>attributeChangedCallbackについて</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/webcomponentsjs/2.2.8/webcomponents-bundle.js"></script>
+</head>
+<body>
+<script>
+"use strict";
+
+function _instanceof(left, right) { if (right != null && typeof Symbol !== "undefined" && right[Symbol.hasInstance]) { return right[Symbol.hasInstance](left); } else { return left instanceof right; } }
+
+function _typeof(obj) { if (typeof Symbol === "function" && typeof Symbol.iterator === "symbol") { _typeof = function _typeof(obj) { return typeof obj; }; } else { _typeof = function _typeof(obj) { return obj && typeof Symbol === "function" && obj.constructor === Symbol && obj !== Symbol.prototype ? "symbol" : typeof obj; }; } return _typeof(obj); }
+
+function _classCallCheck(instance, Constructor) { if (!_instanceof(instance, Constructor)) { throw new TypeError("Cannot call a class as a function"); } }
+
+function _defineProperties(target, props) { for (var i = 0; i < props.length; i++) { var descriptor = props[i]; descriptor.enumerable = descriptor.enumerable || false; descriptor.configurable = true; if ("value" in descriptor) descriptor.writable = true; Object.defineProperty(target, descriptor.key, descriptor); } }
+
+function _createClass(Constructor, protoProps, staticProps) { if (protoProps) _defineProperties(Constructor.prototype, protoProps); if (staticProps) _defineProperties(Constructor, staticProps); return Constructor; }
+
+function _possibleConstructorReturn(self, call) { if (call && (_typeof(call) === "object" || typeof call === "function")) { return call; } return _assertThisInitialized(self); }
+
+function _assertThisInitialized(self) { if (self === void 0) { throw new ReferenceError("this hasn't been initialised - super() hasn't been called"); } return self; }
+
+function _inherits(subClass, superClass) { if (typeof superClass !== "function" && superClass !== null) { throw new TypeError("Super expression must either be null or a function"); } subClass.prototype = Object.create(superClass && superClass.prototype, { constructor: { value: subClass, writable: true, configurable: true } }); if (superClass) _setPrototypeOf(subClass, superClass); }
+
+function _wrapNativeSuper(Class) { var _cache = typeof Map === "function" ? new Map() : undefined; _wrapNativeSuper = function _wrapNativeSuper(Class) { if (Class === null || !_isNativeFunction(Class)) return Class; if (typeof Class !== "function") { throw new TypeError("Super expression must either be null or a function"); } if (typeof _cache !== "undefined") { if (_cache.has(Class)) return _cache.get(Class); _cache.set(Class, Wrapper); } function Wrapper() { return _construct(Class, arguments, _getPrototypeOf(this).constructor); } Wrapper.prototype = Object.create(Class.prototype, { constructor: { value: Wrapper, enumerable: false, writable: true, configurable: true } }); return _setPrototypeOf(Wrapper, Class); }; return _wrapNativeSuper(Class); }
+
+function isNativeReflectConstruct() { if (typeof Reflect === "undefined" || !Reflect.construct) return false; if (Reflect.construct.sham) return false; if (typeof Proxy === "function") return true; try { Date.prototype.toString.call(Reflect.construct(Date, [], function () {})); return true; } catch (e) { return false; } }
+
+function _construct(Parent, args, Class) { if (isNativeReflectConstruct()) { _construct = Reflect.construct; } else { _construct = function _construct(Parent, args, Class) { var a = [null]; a.push.apply(a, args); var Constructor = Function.bind.apply(Parent, a); var instance = new Constructor(); if (Class) _setPrototypeOf(instance, Class.prototype); return instance; }; } return _construct.apply(null, arguments); }
+
+function _isNativeFunction(fn) { return Function.toString.call(fn).indexOf("[native code]") !== -1; }
+
+function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf || function _setPrototypeOf(o, p) { o.__proto__ = p; return o; }; return _setPrototypeOf(o, p); }
+
+function _getPrototypeOf(o) { _getPrototypeOf = Object.setPrototypeOf ? Object.getPrototypeOf : function _getPrototypeOf(o) { return o.__proto__ || Object.getPrototypeOf(o); }; return _getPrototypeOf(o); }
+
+var HogeElement =
+/*#__PURE__*/
+function (_HTMLElement) {
+  _inherits(HogeElement, _HTMLElement);
+
+  function HogeElement() {
+    var _this;
+
+    _classCallCheck(this, HogeElement);
+
+    _this = _possibleConstructorReturn(this, _getPrototypeOf(HogeElement).call(this));
+    _this._countryCode = "";
+    _this.shadow = _this.attachShadow({
+      mode: 'open'
+    });
+    return _this;
+  } // 監視属性のホワイトリスト
+
+
+  _createClass(HogeElement, [{
+    key: "attributeChangedCallback",
+    // 監視属性のホワイトリストになければ発火しない
+    value: function attributeChangedCallback(name, oldValue, newValue) {
+      if (name === "country") {
+        this._countryCode = newValue; // 描画更新
+
+        if (this.shadow.querySelector("#countryCode")) {
+          this.shadow.querySelector("#countryCode").innerText = this._countryCode;
+        }
+      }
+    }
+  }, {
+    key: "connectedCallback",
+    value: function connectedCallback() {
+      this.shadow.innerHTML = "\n          <style>\n            a{ font-size: 24px; }\n          </style>\n          <p id=\"countryCode\">".concat(this._countryCode, "</p>\n        ");
+      var link = document.createElement('a');
+      link.innerText = this.getAttribute('data-name');
+      link.href = this.getAttribute('data-url');
+      this.shadow.appendChild(link);
+    }
+  }, {
+    key: "country",
+    // getter
+    get: function get() {
+      return this._countryCode;
+    } // setter
+    ,
+    set: function set(v) {
+      this.setAttribute("country", v);
+    }
+  }], [{
+    key: "observedAttributes",
+    get: function get() {
+      return ["country"];
+    }
+  }]);
+
+  return HogeElement;
+}(_wrapNativeSuper(HTMLElement));
+
+window.customElements.define('hoge-element', HogeElement);
+</script>
+
+<div>
+  <hoge-element data-name="二秒後にcountryがUSからJPに変わります" data-url="#hoge" country="US"></hoge-element>
+</div>
+
+<script>
+  window.onload = function () {
+    setTimeout(function () {
+      document.querySelector("hoge-element").setAttribute("country", "JP");
+    }, 2000);
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Customized built-in elements の例</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/webcomponentsjs/2.2.8/webcomponents-bundle.js"></script>
+</head>
+<body>
+<script>
+  class LogButton extends HTMLButtonElement {
+    constructor() {
+      super();
+      this.addEventListener("click", () => {
+        window.alert(this)
+      });
+    }
+    connectedCallback(){
+      this.style.backgroundColor = "#cfc"
+    }
+  }
+  customElements.define("log-button", LogButton, { extends: "button" });
+</script>
+
+<button is="log-button">Click Me!</button>
+</body>
+</html>

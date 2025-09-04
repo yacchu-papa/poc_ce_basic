@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, user-scalable=no"> 
+<meta name="apple-mobile-web-app-capable" content="yes"> 
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>ShadowDOM slot機能によるコンポーネントへのコンテンツ挿入</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/webcomponentsjs/2.2.8/webcomponents-bundle.js"></script>
+</head>
+<body>
+<script>
+  class HogeElement extends HTMLElement {
+    constructor() {
+      super();
+    }
+    connectedCallback() {
+      var shadow = this.attachShadow({ mode: 'open' });
+
+
+      shadow.innerHTML = `
+          <style>
+            a{ font-size: 24px; }
+            .mySlot1{ color: #090; }
+          </style>
+          <slot>無名slotが未指定</slot>
+          <slot name="my-slot1" class="mySlot1"></slot>
+        `;
+
+      var link = document.createElement('a');
+      link.innerText = this.getAttribute('data-name');
+      link.href = this.getAttribute('data-url');
+      shadow.appendChild(link);
+    }
+  }
+  window.customElements.define('hoge-element', HogeElement);
+</script>
+<div>
+  <hoge-element data-name="カスタム要素のリンクA" data-url="#hoge"></hoge-element>
+</div>
+<hr />
+
+<div>
+  <hoge-element data-name="カスタム要素のリンクB" data-url="#hoge"><span>無名slotに送る</span></hoge-element>
+</div>
+<hr />
+
+<div>
+  <hoge-element data-name="カスタム要素のリンクC" data-url="#hoge"><span slot="my-slot1">名前付きslot(my-slot1)に送る</span></hoge-element>
+</div>
+<hr />
+
+<div>
+  <hoge-element data-name="カスタム要素のリンクD" data-url="#hoge">無名slotに送る<span slot="my-slot1">名前付きslot(my-slot1)にも送る</span></hoge-element>
+</div>
+</body>
+</html>

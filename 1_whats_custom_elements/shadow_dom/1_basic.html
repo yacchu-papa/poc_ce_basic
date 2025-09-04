@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, user-scalable=no"> 
+<meta name="apple-mobile-web-app-capable" content="yes"> 
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+<title>ShadowDOM自体のテスト</title>
+</head>
+<body>
+
+<!-- グローバルなcss指定に対し、shadowDOM内部が汚染されていないか？ -->
+<style>
+  a {color: red;}
+</style>
+
+<script>
+// Element.attachShadow()によって、シャドウ DOM ツリーを特定の要素に追加できるか？
+class HogeElement extends HTMLElement {
+  constructor() {
+    super();
+  }
+  connectedCallback() {
+    var shadow = this.attachShadow({mode: 'open'});
+
+    shadow.innerHTML = `
+      <style>
+        a{ font-size: 24px; }
+      </style>
+      <slot>デフォルトslot</slot>
+    `;
+
+    var link = document.createElement('a');
+    link.innerText = this.getAttribute('data-name');
+    link.href = this.getAttribute('data-url');
+    shadow.appendChild(link);
+
+    // mode: 'open'のときに外部からシャドウルートにJavaScript経由でアクセスできるか？
+    const hoge = document.querySelector("hoge-element");
+    console.log(hoge.shadowRoot);
+  }
+}
+
+window.customElements.define('hoge-element', HogeElement);
+</script>
+
+<div>
+    <p>LightDOMの見栄え　<a href="#">リンク</a></p>
+</div>
+<hr>
+
+<div>
+    <p>slotなし</p>
+    <hoge-element data-name="カスタム要素のリンク slotなし" data-url="#hoge"></hoge-element>
+</div>
+<hr>
+
+<div>
+    <p>slotあり</p>
+    <hoge-element data-name="カスタム要素のリンク slotあり" data-url="#hoge"><span>slotに送る</span></hoge-element>
+</div>
+<hr>
+
+</body>
+</html>

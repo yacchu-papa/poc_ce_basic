@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Custom Element + ShadowDOM　イベント登録基本形</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/webcomponentsjs/2.2.8/webcomponents-bundle.js"></script>
+</head>
+<body>
+<script>
+  class HogeElement extends HTMLElement {
+    constructor() {
+      super();
+      var shadow = this.attachShadow({ mode: 'open' });
+
+      shadow.innerHTML = `
+          <button>
+            <slot>shadowDOMとshadowDOM内のbuttonタグの両方にclickイベントを貼っています。コンソールに結果が2つでればOKです。</slot>
+          </button>
+        `;
+    }
+    connectedCallback() {
+      this.button = this.shadowRoot.querySelector('button');
+
+      // customElements自身にイベント登録もできるし、中身の要素にもできる
+      this.addEventListener("click", this.onClick);
+      this.button.addEventListener("click", this.onClickButton);
+    }
+    disconnectedCallback() {
+      this.removeEventListener("click", this.onClick);
+      this.button.removeEventListener("click", this.onClickButton);
+    }
+    onClick(e) {
+      window.alert("onClick");
+    }
+    onClickButton(e) {
+      window.alert("onClickButon");
+    }
+  }
+
+  window.customElements.define('hoge-element', HogeElement);
+</script>
+<div>
+  <hoge-element data-name="カスタム要素のリンク" data-url="#hoge"></hoge-element>
+</div>
+</body>
+</html>

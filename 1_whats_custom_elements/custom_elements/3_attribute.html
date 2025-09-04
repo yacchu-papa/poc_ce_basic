@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, user-scalable=no"> 
+<meta name="apple-mobile-web-app-capable" content="yes"> 
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>attributeChangedCallbackについて</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/webcomponentsjs/2.2.8/webcomponents-bundle.js"></script>
+</head>
+<body>
+<script>
+  class HogeElement extends HTMLElement {
+    constructor() {
+      super();
+      this._countryCode = "";
+      this.shadow = this.attachShadow({ mode: 'open' });
+    }
+
+    // 監視属性のホワイトリスト
+    static get observedAttributes() {
+      return ["country"];
+    }
+
+    // getter
+    get country() {
+      return this._countryCode;
+    }
+
+    // setter
+    set country(v) {
+      this.setAttribute("country", v);
+    }
+
+    // 監視属性のホワイトリストになければ発火しない
+    attributeChangedCallback(name, oldValue, newValue) {
+      if (name === "country") {
+        this._countryCode = newValue;
+
+        // 描画更新
+        if(this.shadow.querySelector("#countryCode")) {
+          this.shadow.querySelector("#countryCode").innerText = this._countryCode;
+        }
+      }
+    }
+
+    connectedCallback() {
+      this.shadow.innerHTML = `
+          <style>
+            a{ font-size: 24px; }
+          </style>
+          <p id="countryCode">${this._countryCode}</p>
+        `;
+
+      var link = document.createElement('a');
+      link.innerText = this.getAttribute('data-name');
+      link.href = this.getAttribute('data-url');
+      this.shadow.appendChild(link);
+    }
+  }
+
+  window.customElements.define('hoge-element', HogeElement);
+</script>
+
+<div>
+  <hoge-element data-name="二秒後にcountryがUSからJPに変わります" data-url="#hoge" country="US"></hoge-element>
+</div>
+
+<script>
+  window.onload = function () {
+    setTimeout(function () {
+      document.querySelector("hoge-element").setAttribute("country", "JP");
+    }, 2000);
+  }
+</script>
+</body>
+</html>
